@@ -1,0 +1,86 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <h1>Voorraad</h1>
+      <p>1D bulkvoorraad of 2D individuele serienummers per batch.</p>
+    </div>
+    <button type="button" class="btn primary" (click)="startCreate()" [disabled]="batches.length === 0">
+      Nieuwe voorraadregel
+    </button>
+  </header>
+
+  <p class="muted" *ngIf="batches.length === 0 && !loading">Maak eerst een batch aan.</p>
+
+  <div class="panel form-panel" *ngIf="showForm">
+    <h2>{{ editingId ? 'Voorraad bewerken' : 'Nieuwe voorraadregel' }}</h2>
+    <form (ngSubmit)="save()" class="form-grid">
+      <label class="span-2">
+        Batch
+        <select name="batchId" [(ngModel)]="form.batchId" required>
+          <option [ngValue]="0" disabled>Kies een batch</option>
+          <option *ngFor="let batch of batches" [ngValue]="batch.id">
+            {{ batch.productBrandName }} — {{ batch.batchNumber }} ({{ batch.expiryDate }})
+          </option>
+        </select>
+      </label>
+      <label>
+        Serienummer (2D)
+        <input
+          name="serialNumber"
+          [(ngModel)]="form.serialNumber"
+          placeholder="Leeg laten voor 1D bulk"
+        />
+      </label>
+      <label>
+        Aantal
+        <input name="quantity" type="number" min="1" [(ngModel)]="form.quantity" required />
+      </label>
+      <label>
+        Status
+        <select name="status" [(ngModel)]="form.status" required>
+          <option *ngFor="let status of statuses" [value]="status">{{ status }}</option>
+        </select>
+      </label>
+      <div class="actions span-2">
+        <button type="submit" class="btn primary" [disabled]="saving">{{ saving ? 'Opslaan...' : 'Opslaan' }}</button>
+        <button type="button" class="btn" (click)="cancelEdit()">Annuleren</button>
+      </div>
+    </form>
+  </div>
+
+  <p class="error" *ngIf="error">{{ error }}</p>
+  <p class="muted" *ngIf="loading">Laden...</p>
+
+  <div class="panel" *ngIf="!loading">
+    <table>
+      <thead>
+        <tr>
+          <th>Product</th>
+          <th>Batch</th>
+          <th>Serienummer</th>
+          <th>Aantal</th>
+          <th>Status</th>
+          <th>Bijgewerkt</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let item of items">
+          <td>{{ item.productBrandName }}</td>
+          <td>{{ item.batchNumber }}</td>
+          <td>{{ item.serialNumber || '— (bulk)' }}</td>
+          <td>{{ item.quantity }}</td>
+          <td>{{ item.status }}</td>
+          <td>{{ item.updatedAt | date: 'short' }}</td>
+          <td class="actions-cell">
+            <button type="button" class="btn small" (click)="startEdit(item)">Bewerken</button>
+            <button type="button" class="btn small danger" (click)="delete(item)">Verwijderen</button>
+          </td>
+        </tr>
+        <tr *ngIf="items.length === 0">
+          <td colspan="7" class="empty">Geen voorraad gevonden.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>

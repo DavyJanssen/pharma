@@ -1,0 +1,72 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <h1>Batches</h1>
+      <p>Lotnummers en vervaldata per product.</p>
+    </div>
+    <button type="button" class="btn primary" (click)="startCreate()" [disabled]="products.length === 0">
+      Nieuwe batch
+    </button>
+  </header>
+
+  <p class="muted" *ngIf="products.length === 0 && !loading">Maak eerst een product aan.</p>
+
+  <div class="panel form-panel" *ngIf="showForm">
+    <h2>{{ editingId ? 'Batch bewerken' : 'Nieuwe batch' }}</h2>
+    <form (ngSubmit)="save()" class="form-grid">
+      <label class="span-2">
+        Product
+        <select name="productId" [(ngModel)]="form.productId" required>
+          <option [ngValue]="0" disabled>Kies een product</option>
+          <option *ngFor="let product of products" [ngValue]="product.id">
+            {{ product.brandName }} ({{ product.cnkCode }})
+          </option>
+        </select>
+      </label>
+      <label>
+        Lotnummer
+        <input name="batchNumber" [(ngModel)]="form.batchNumber" required />
+      </label>
+      <label>
+        Vervaldatum
+        <input name="expiryDate" type="date" [(ngModel)]="form.expiryDate" required />
+      </label>
+      <div class="actions span-2">
+        <button type="submit" class="btn primary" [disabled]="saving">{{ saving ? 'Opslaan...' : 'Opslaan' }}</button>
+        <button type="button" class="btn" (click)="cancelEdit()">Annuleren</button>
+      </div>
+    </form>
+  </div>
+
+  <p class="error" *ngIf="error">{{ error }}</p>
+  <p class="muted" *ngIf="loading">Laden...</p>
+
+  <div class="panel" *ngIf="!loading">
+    <table>
+      <thead>
+        <tr>
+          <th>Product</th>
+          <th>Lotnummer</th>
+          <th>Vervaldatum</th>
+          <th>Aangemaakt</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let batch of batches">
+          <td>{{ batch.productBrandName }}</td>
+          <td>{{ batch.batchNumber }}</td>
+          <td>{{ batch.expiryDate }}</td>
+          <td>{{ batch.createdAt | date: 'short' }}</td>
+          <td class="actions-cell">
+            <button type="button" class="btn small" (click)="startEdit(batch)">Bewerken</button>
+            <button type="button" class="btn small danger" (click)="delete(batch)">Verwijderen</button>
+          </td>
+        </tr>
+        <tr *ngIf="batches.length === 0">
+          <td colspan="5" class="empty">Geen batches gevonden.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>

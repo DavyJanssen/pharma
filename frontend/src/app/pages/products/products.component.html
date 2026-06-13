@@ -1,0 +1,83 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <h1>Producten</h1>
+      <p>Stamdata: CNK, GTIN en serialisatie (1D / 2D).</p>
+    </div>
+    <button type="button" class="btn primary" (click)="startCreate()">Nieuw product</button>
+  </header>
+
+  <div class="panel form-panel" *ngIf="showForm">
+    <h2>{{ editingId ? 'Product bewerken' : 'Nieuw product' }}</h2>
+    <form (ngSubmit)="save()" class="form-grid">
+      <label>
+        CNK-code
+        <input name="cnkCode" [(ngModel)]="form.cnkCode" required maxlength="10" />
+      </label>
+      <label>
+        GTIN (optioneel)
+        <input name="gtinCode" [(ngModel)]="form.gtinCode" maxlength="14" />
+      </label>
+      <label class="span-2">
+        Merknaam
+        <input name="brandName" [(ngModel)]="form.brandName" required />
+      </label>
+      <label>
+        Dosering
+        <input name="dosage" [(ngModel)]="form.dosage" />
+      </label>
+      <label>
+        Verpakkingsgrootte
+        <input name="packSize" type="number" min="1" [(ngModel)]="form.packSize" required />
+      </label>
+      <label class="checkbox span-2">
+        <input name="isSerialized" type="checkbox" [(ngModel)]="form.isSerialized" />
+        Geserialiseerd (2D DataMatrix)
+      </label>
+      <div class="actions span-2">
+        <button type="submit" class="btn primary" [disabled]="saving">{{ saving ? 'Opslaan...' : 'Opslaan' }}</button>
+        <button type="button" class="btn" (click)="cancelEdit()">Annuleren</button>
+      </div>
+    </form>
+  </div>
+
+  <p class="error" *ngIf="error">{{ error }}</p>
+  <p class="muted" *ngIf="loading">Laden...</p>
+
+  <div class="panel" *ngIf="!loading">
+    <table>
+      <thead>
+        <tr>
+          <th>CNK</th>
+          <th>GTIN</th>
+          <th>Merknaam</th>
+          <th>Dosering</th>
+          <th>Pack</th>
+          <th>Type</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let product of products">
+          <td>{{ product.cnkCode }}</td>
+          <td>{{ product.gtinCode || '—' }}</td>
+          <td>{{ product.brandName }}</td>
+          <td>{{ product.dosage || '—' }}</td>
+          <td>{{ product.packSize }}</td>
+          <td>
+            <span class="badge" [class.badge-2d]="product.isSerialized">
+              {{ product.isSerialized ? '2D' : '1D' }}
+            </span>
+          </td>
+          <td class="actions-cell">
+            <button type="button" class="btn small" (click)="startEdit(product)">Bewerken</button>
+            <button type="button" class="btn small danger" (click)="delete(product)">Verwijderen</button>
+          </td>
+        </tr>
+        <tr *ngIf="products.length === 0">
+          <td colspan="7" class="empty">Geen producten gevonden.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>

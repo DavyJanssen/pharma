@@ -1,0 +1,20 @@
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-mark">Rx</span>
+      <div>
+        <strong>Pharma AIS</strong>
+        <small>NMVS-achtige voorraad</small>
+      </div>
+    </div>
+    <nav>
+      <a routerLink="/products" routerLinkActive="active">Producten</a>
+      <a routerLink="/batches" routerLinkActive="active">Batches</a>
+      <a routerLink="/stock-items" routerLinkActive="active">Voorraad</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+    <router-outlet />
+  </main>
+</div>

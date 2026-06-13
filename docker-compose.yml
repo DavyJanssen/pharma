@@ -1,0 +1,48 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: pharma-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: pharma_traceability
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./geneesmiddelen_traceability_postgresql.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d pharma_traceability"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    ports:
+      - "5432:5432"
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: Pharma.Api/Dockerfile
+    container_name: pharma-api
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__DefaultConnection: Host=db;Port=5432;Database=pharma_traceability;Username=postgres;Password=postgres
+      Cors__AllowedOrigins__0: http://localhost:8088
+      Cors__AllowedOrigins__1: http://localhost:4200
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "5280:8080"
+
+  web:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: pharma-web
+    depends_on:
+      - api
+    ports:
+      - "8088:80"
+
+volumes:
+  postgres_data:
