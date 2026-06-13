@@ -1,5 +1,7 @@
 export interface Product {
   id: number;
+  producerId: number | null;
+  producerName: string | null;
   cnkCode: string;
   gtinCode: string | null;
   brandName: string;
@@ -10,6 +12,7 @@ export interface Product {
 }
 
 export interface ProductCreate {
+  producerId?: number | null;
   cnkCode: string;
   gtinCode: string | null;
   brandName: string;

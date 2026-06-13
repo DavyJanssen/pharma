@@ -15,6 +15,7 @@ public class ProductsController(AppDbContext db) : ControllerBase
     {
         var products = await db.Products
             .AsNoTracking()
+            .Include(p => p.Producer)
             .OrderBy(p => p.BrandName)
             .Select(p => ToDto(p))
             .ToListAsync(cancellationToken);
@@ -25,7 +26,11 @@ public class ProductsController(AppDbContext db) : ControllerBase
     [HttpGet("{id:long}")]
     public async Task<ActionResult<ProductDto>> GetById(long id, CancellationToken cancellationToken)
     {
-        var product = await db.Products.AsNoTracking().FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
+        var product = await db.Products
+            .AsNoTracking()
+            .Include(p => p.Producer)
+            .FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
+
         if (product is null)
         {
             return NotFound();
@@ -42,8 +47,18 @@ public class ProductsController(AppDbContext db) : ControllerBase
             return BadRequest("Pack size must be greater than zero.");
         }
 
+        if (dto.ProducerId.HasValue)
+        {
+            var producerExists = await db.Producers.AnyAsync(p => p.Id == dto.ProducerId.Value, cancellationToken);
+            if (!producerExists)
+            {
+                return BadRequest("Producer does not exist.");
+            }
+        }
+
         var product = new Product
         {
+            ProducerId = dto.ProducerId,
             CnkCode = dto.CnkCode.Trim(),
             GtinCode = string.IsNullOrWhiteSpace(dto.GtinCode) ? null : dto.GtinCode.Trim(),
             BrandName = dto.BrandName.Trim(),
@@ -64,6 +79,11 @@ public class ProductsController(AppDbContext db) : ControllerBase
             return Conflict("A product with this CNK or GTIN already exists.");
         }
 
+        if (product.ProducerId.HasValue)
+        {
+            await db.Entry(product).Reference(p => p.Producer).LoadAsync(cancellationToken);
+        }
+
         return CreatedAtAction(nameof(GetById), new { id = product.Id }, ToDto(product));
     }
 
@@ -75,12 +95,25 @@ public class ProductsController(AppDbContext db) : ControllerBase
             return BadRequest("Pack size must be greater than zero.");
         }
 
-        var product = await db.Products.FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
+        var product = await db.Products
+            .Include(p => p.Producer)
+            .FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
+
         if (product is null)
         {
             return NotFound();
         }
 
+        if (dto.ProducerId.HasValue)
+        {
+            var producerExists = await db.Producers.AnyAsync(p => p.Id == dto.ProducerId.Value, cancellationToken);
+            if (!producerExists)
+            {
+                return BadRequest("Producer does not exist.");
+            }
+        }
+
+        product.ProducerId = dto.ProducerId;
         product.CnkCode = dto.CnkCode.Trim();
         product.GtinCode = string.IsNullOrWhiteSpace(dto.GtinCode) ? null : dto.GtinCode.Trim();
         product.BrandName = dto.BrandName.Trim();
@@ -95,6 +128,15 @@ public class ProductsController(AppDbContext db) : ControllerBase
         catch (DbUpdateException ex) when (IsUniqueViolation(ex))
         {
             return Conflict("A product with this CNK or GTIN already exists.");
+        }
+
+        if (product.ProducerId.HasValue)
+        {
+            await db.Entry(product).Reference(p => p.Producer).LoadAsync(cancellationToken);
+        }
+        else
+        {
+            product.Producer = null;
         }
 
         return Ok(ToDto(product));
@@ -117,6 +159,8 @@ public class ProductsController(AppDbContext db) : ControllerBase
     private static ProductDto ToDto(Product product) =>
         new(
             product.Id,
+            product.ProducerId,
+            product.Producer?.Name,
             product.CnkCode,
             product.GtinCode,
             product.BrandName,

@@ -2,6 +2,8 @@ namespace Pharma.Api.DTOs;
 
 public record ProductDto(
     long Id,
+    long? ProducerId,
+    string? ProducerName,
     string CnkCode,
     string? GtinCode,
     string BrandName,
@@ -11,6 +13,7 @@ public record ProductDto(
     DateTimeOffset CreatedAt);
 
 public record ProductCreateDto(
+    long? ProducerId,
     string CnkCode,
     string? GtinCode,
     string BrandName,
@@ -19,6 +22,7 @@ public record ProductCreateDto(
     bool IsSerialized);
 
 public record ProductUpdateDto(
+    long? ProducerId,
     string CnkCode,
     string? GtinCode,
     string BrandName,
